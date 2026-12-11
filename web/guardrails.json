@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "_doc": "Self-contained content gate for the Pulse archive lane (web/archive_moments.py: transcript moments + our own past captions, both retrieval). Reimplemented from the founder-qt-engine SKILL.md spec; no cross-project dependency. SINGLE SOURCE OF TRUTH for the rules — web/guardrails.py loads this. Contract: PASS=show, CAUTION=show with reason flags visible, BLOCK=drop silently (never display). The gate is the MANDATORY FIRST STEP on every retrieved item, every evidence class; never skip it, never override a BLOCK, never rationalize past a CAUTION.",
+  "contract": {
+    "PASS": "show",
+    "CAUTION": "show with the reason flag(s) visible",
+    "BLOCK": "drop silently — never display"
+  },
+  "engage_lanes": [
+    "entrepreneurship", "content strategy", "attention economy", "self-awareness",
+    "patience", "kindness", "sports", "family", "restarting / second chances",
+    "employer-employee", "AI for SMB", "NFTs / ValleyPals", "marketing fundamentals",
+    "happiness over money"
+  ],
+  "avoid_lanes": [
+    {
+      "id": "partisan_politics",
+      "severity": "BLOCK",
+      "label": "partisan politics",
+      "reason": "names a party, politician, or election",
+      "patterns": [
+        "\\b(republicans?|democrats?|the gop|biden|trump|kamala|harris|obama|maga|left-wing|right-wing|liberals?|conservatives?)\\b",
+        "\\b(election|elections|the senate|congress|presidential race|vote (for|against)|ballot|swing state)\\b"
+      ]
+    },
+    {
+      "id": "tragedy",
+      "severity": "BLOCK",
+      "label": "tragedy hot-take",
+      "reason": "references a mass-casualty event or disaster",
+      "patterns": [
+        "\\b(mass shooting|school shooting|terrorism|terrorist|bombing|massacre|genocide|hostages?)\\b",
+        "\\b(earthquake|hurricane|wildfire|tsunami|death toll|killed \\d+|\\d+ dead|pandemic outbreak)\\b"
+      ]
+    },
+    {
+      "id": "medical_advice",
+      "severity": "BLOCK",
+      "label": "medical advice",
+      "reason": "makes a health or medical claim",
+      "patterns": [
+        "\\b(cure|cures|diagnos(e|is|ed)|prescri(be|ption)|dosage|medication|antidepressants?)\\b",
+        "\\b(vaccines?|covid|cancer|diabetes|the virus|symptoms?|side effects?|weight-loss (pill|drug)|supplements? (that|to))\\b"
+      ]
+    },
+    {
+      "id": "investment_pick",
+      "severity": "BLOCK",
+      "label": "specific investment pick",
+      "reason": "specific buy/sell financial advice",
+      "patterns": [
+        "\\b(buy|sell|short|long|all in on|load up on|invest in)\\b[^.!?]{0,24}\\b(bitcoin|btc|ethereum|eth|dogecoin|crypto|coin|stock|shares?|ticker|\\$[A-Z]{1,5})\\b",
+        "\\b(hot stock|stock tip|guaranteed returns?|price target|to the moon|next 100x|financial advice)\\b"
+      ]
+    },
+    {
+      "id": "religion",
+      "severity": "CAUTION",
+      "label": "religion",
+      "reason": "religious reference",
+      "patterns": [
+        "\\b(jesus|christ|allah|muhammad|the bible|the quran|the torah|gospel|scripture)\\b",
+        "\\b(christianity|christians?|islam|muslims?|judaism|jewish faith|hindu|buddhis[tm])\\b",
+        "\\b(church|mosque|synagogue|pray(er|ing|ed)?|salvation|heaven and hell|god's plan)\\b"
+      ]
+    },
+    {
+      "id": "celebrity_gossip",
+      "severity": "CAUTION",
+      "label": "celebrity drama / gossip",
+      "reason": "celebrity drama or gossip",
+      "patterns": [
+        "\\b(kanye|kardashian|jenner|kendrick lamar|taylor swift|p? ?diddy|cardi b)\\b",
+        "\\b(cheating scandal|messy divorce|caught cheating|public feud|beef with|cancel(l)?ed for|exposed for|drama between)\\b"
+      ]
+    }
+  ]
+}

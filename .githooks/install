@@ -1,0 +1,9 @@
+#!/bin/sh
+# Enable the repo's hooks. core.hooksPath is LOCAL git config, so cloning the
+# repo does not enable them — this is the one command that does.
+set -e
+cd "$(dirname "$0")/.."
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-push
+echo "hooks enabled: $(git config core.hooksPath)"
+echo "  pre-push: refuses a direct push to main (override: ALLOW_MAIN_PUSH=1)"

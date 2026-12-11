@@ -1,0 +1,67 @@
+name: Production Canary
+
+# WHY THIS EXISTS
+# ---------------
+# CI checks code shape. The job ledger (web/job_health) checks that each sync
+# phase did work. Neither can see a system that is running, succeeding and
+# WRONG -- which is what Pulse was for five weeks while the matcher's visual
+# signal never fired, and for months while Drive links went unresolved. Every
+# surface rendered green the whole time.
+#
+# Thin by design: all logic is server-side in web/canary.py, so if GitHub
+# Actions has a bad hour the only consequence is a late check, never lost state.
+#
+# INCONCLUSIVE IS NOT PASS. A check that could not be evaluated fails this
+# workflow, because "we could not tell" reading as "fine" is the exact disease.
+
+# SUNSET 2026-10-20: the schedule was removed in code so a re-enable of Actions
+# cannot resurrect this probe; pulse.agency.app no longer routes anywhere.
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: prod-canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask production how it is
+        env:
+          CANARY_TOKEN: ${{ secrets.CANARY_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          # CLOUDFLARE ACCESS FRONTS PULSE. Measured 2026-10-01: even
+          # /api/health, which the app itself treats as open, is answered by
+          # Cloudflare with a 302 to the Access login. So the app's own token is
+          # necessary and NOT sufficient -- without the service-token headers
+          # this never reaches the app at all, and a 302 would be read as
+          # "inconclusive" forever.
+          for v in CANARY_TOKEN CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET; do
+            if [ -z "${!v}" ]; then
+              echo "$v secret is not set - cannot evaluate, refusing to report success."
+              exit 2
+            fi
+          done
+          code=$(curl -s -o /tmp/canary.json -w '%{http_code}' \
+            -H "X-Canary-Token: $CANARY_TOKEN" \
+            -H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" \
+            -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET" \
+            https://pulse.agency.app/api/internal/canary)
+          echo "HTTP $code"
+          cat /tmp/canary.json
+          echo
+          if [ "$code" != "200" ]; then
+            echo "Canary endpoint did not answer - inconclusive, not a pass."
+            exit 2
+          fi
+          overall=$(python3 -c "import json;print(json.load(open('/tmp/canary.json'))['overall'])")
+          echo "overall=$overall"
+          case "$overall" in
+            ok) echo "All live invariants hold." ;;
+            inconclusive) echo "A check could not be evaluated - that is not a pass."; exit 2 ;;
+            *) echo "Live invariant BROKEN."; exit 1 ;;
+          esac

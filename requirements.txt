@@ -1,0 +1,32 @@
+python-dotenv
+requests
+fastapi
+uvicorn[standard]
+itsdangerous  # starlette SessionMiddleware (web/auth.py signed session cookies)
+
+# Path A — Meta (FB/IG) actuals read from A.I.R.'s Postgres (ingest/air_meta.py)
+# via AIR_DATABASE_URL (A.I.R.'s public Postgres URL). Optional at run time:
+# ingest/air_meta.run() no-ops when AIR_DATABASE_URL is unset.
+psycopg2-binary
+
+# Matcher (matcher/): pHash layer (PIL + numpy DCT) and cosine over cached embeddings
+numpy
+pillow
+
+# Google auth — used by THREE auth paths, all over raw REST (no Google SDKs):
+#   * Drive owner auto-resolution  (ingest/drive.py, DRIVE_AUTH_MODE oauth|service_account)
+#   * Vertex multimodalembedding   (matcher/sources.py VertexRestEmbeddingProvider, SA token)
+#   * (Meta page tokens use `requests` only — no google-auth.)
+# google-auth is required at run time for Drive + Vertex; google-auth-oauthlib is
+# only for the one-time Drive consent flow (python ingest/drive.py authorize).
+# Without these libs Drive degrades to a manual assignee and the embedding layer
+# silently has no signal — so they are no longer optional for a working deploy.
+google-auth
+google-auth-oauthlib
+
+# Off-site backup of the SQLite volume to Cloudflare R2 (ingest/backup_r2.py).
+# R2 speaks the S3 API, and at multi-GB the upload has to be MULTIPART with
+# retries — hand-rolling SigV4 + multipart against a backup we only find out is
+# broken when we need it is the wrong place to save a dependency. Lazily
+# imported, so a dry run and the diag endpoint work without it installed.
+boto3

@@ -1,0 +1,23 @@
+# Development / test-only dependencies — NOT in the production image.
+# The Dockerfile installs requirements.txt only, so nothing here ships to prod.
+# Fresh-machine dev/test setup (runtime deps + these) in one command:
+#   ./.venv/bin/pip install -r requirements-dev.txt
+-r requirements.txt
+
+# test-only: starlette's TestClient (used by tests/web/*.py) imports httpx. Without it
+# the standalone runners (./.venv/bin/python tests/web/test_*.py) fail at import with
+# "the starlette.testclient module requires the httpx package".
+httpx
+
+# --- transcript index refresh (scripts/fetch_transcripts.py) -----------------
+# LOCAL-ONLY, by necessity: YouTube blocks caption requests from cloud-provider IPs, so
+# the refresh runs from a laptop and commits a shard. Nothing here ships to prod, and
+# the web app never imports either package. See docs/INDEX-REFRESH.md.
+#
+# youtube-transcript-api: the caption fetch. The watch page's own timedtext baseUrl now
+#   returns an empty 200 (PO-token bot-detection), so hand-rolling this is not viable.
+# yt-dlp: listing channel uploads + per-video metadata, used only when YOUTUBE_API_KEY
+#   is unset. Pin-free on purpose — YouTube breaks extractors often and the newest
+#   release is usually the fix.
+youtube-transcript-api
+yt-dlp

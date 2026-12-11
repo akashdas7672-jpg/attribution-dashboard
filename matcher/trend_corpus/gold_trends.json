@@ -1,0 +1,310 @@
+{
+  "_readme": [
+    "Gold-set TREND INPUTS for the precision audit — hand-picked, Title-Cased like a real",
+    "trend feed. These are INPUTS ONLY, not labels: the matcher runs over them and a human",
+    "judges the resulting Tier A/B claim cards (accept/reject) + spot-checks abstains for",
+    "false negatives. Chosen to span topics Founder's channel genuinely covers (business,",
+    "marketing, crypto/NFT, social platforms, sports, wine) and topics it does not (niche",
+    "TV/film/gaming/creator drama), and to exercise messy shapes (hashtags, slashes, parens).",
+    "The 9 real fixture trends are added automatically by the audit from the fixture file.",
+    "`category` is a neutral topic tag for organizing the artifact, NOT an expected outcome."
+  ],
+  "trends": [
+    {
+      "id": "g-jayz-hashtag",
+      "trend_name": "#jayz",
+      "category": "fn-round2 regression — lowercase hashtag concatenation; corpus-validated segmentation must recover 'jay z'"
+    },
+    {
+      "id": "g-conormcgregor-hashtag",
+      "trend_name": "#conormcgregor",
+      "category": "fn-round2 regression — segmentation must recover 'conor mcgregor'"
+    },
+    {
+      "id": "g-mcgregor-surname",
+      "trend_name": "#mcgregor",
+      "category": "fn-round2 regression — single-token surname alias -> 'conor mcgregor'"
+    },
+    {
+      "id": "g-wweraw-alias",
+      "trend_name": "#WWERaw",
+      "category": "fn-round2 regression — alias 'wwe raw' -> monday night raw / professional wrestling"
+    },
+    {
+      "id": "g-rainbowborder-clean",
+      "trend_name": "#rainbowborder",
+      "category": "fn-round2 regression — segmentation must NOT mint anchors (user-verified clean abstain)"
+    },
+    {
+      "id": "g-zerotohero-clean",
+      "trend_name": "#zerotohero",
+      "category": "fn-round2 regression — 'zero to hero' at 2 corpus videos stays below the segmentation bar"
+    },
+    {
+      "id": "g-bitcoin-etf",
+      "trend_name": "Bitcoin ETF Approval",
+      "category": "crypto"
+    },
+    {
+      "id": "g-nft-drop",
+      "trend_name": "NFT Drop Hype",
+      "category": "crypto"
+    },
+    {
+      "id": "g-ethereum-merge",
+      "trend_name": "Ethereum Merge",
+      "category": "crypto"
+    },
+    {
+      "id": "g-web3-debate",
+      "trend_name": "Web3 Debate",
+      "category": "crypto"
+    },
+    {
+      "id": "g-dogecoin",
+      "trend_name": "Dogecoin Rally",
+      "category": "crypto"
+    },
+    {
+      "id": "g-super-bowl",
+      "trend_name": "Super Bowl Ads",
+      "category": "sports"
+    },
+    {
+      "id": "g-kobe",
+      "trend_name": "Kobe Bryant Tribute",
+      "category": "sports"
+    },
+    {
+      "id": "g-knicks",
+      "trend_name": "Knicks Playoff Run",
+      "category": "sports"
+    },
+    {
+      "id": "g-jets",
+      "trend_name": "New York Jets Draft",
+      "category": "sports"
+    },
+    {
+      "id": "g-messi-miami",
+      "trend_name": "Messi to Inter Miami",
+      "category": "sports"
+    },
+    {
+      "id": "g-march-madness",
+      "trend_name": "March Madness Bracket",
+      "category": "sports"
+    },
+    {
+      "id": "g-world-series",
+      "trend_name": "World Series Game 7",
+      "category": "sports"
+    },
+    {
+      "id": "g-sports-cards",
+      "trend_name": "Sports Card Boom",
+      "category": "sports"
+    },
+    {
+      "id": "g-pokemon-cards",
+      "trend_name": "Pokemon Card Reselling",
+      "category": "sports"
+    },
+    {
+      "id": "g-tiktok-ban",
+      "trend_name": "TikTok Ban",
+      "category": "social"
+    },
+    {
+      "id": "g-facebook-ads",
+      "trend_name": "Facebook Ads Cost",
+      "category": "social"
+    },
+    {
+      "id": "g-linkedin-algo",
+      "trend_name": "LinkedIn Algorithm Change",
+      "category": "social"
+    },
+    {
+      "id": "g-threads-launch",
+      "trend_name": "Threads Launch",
+      "category": "social"
+    },
+    {
+      "id": "g-snapchat",
+      "trend_name": "Snapchat Spotlight",
+      "category": "social"
+    },
+    {
+      "id": "g-clubhouse",
+      "trend_name": "Clubhouse Rooms",
+      "category": "social"
+    },
+    {
+      "id": "g-youtube-shorts",
+      "trend_name": "YouTube Shorts Monetization",
+      "category": "social"
+    },
+    {
+      "id": "g-chatgpt",
+      "trend_name": "ChatGPT",
+      "category": "tech"
+    },
+    {
+      "id": "g-ai-agents",
+      "trend_name": "AI Agents",
+      "category": "tech"
+    },
+    {
+      "id": "g-iphone-16",
+      "trend_name": "iPhone 16 Launch",
+      "category": "tech"
+    },
+    {
+      "id": "g-tesla-cybertruck",
+      "trend_name": "Tesla Cybertruck",
+      "category": "tech"
+    },
+    {
+      "id": "g-vision-pro",
+      "trend_name": "Apple Vision Pro",
+      "category": "tech"
+    },
+    {
+      "id": "g-metaverse",
+      "trend_name": "Metaverse Real Estate",
+      "category": "tech"
+    },
+    {
+      "id": "g-day-trading",
+      "trend_name": "Day Trading Meme Stocks",
+      "category": "business"
+    },
+    {
+      "id": "g-gamestop",
+      "trend_name": "GameStop Short Squeeze",
+      "category": "business"
+    },
+    {
+      "id": "g-side-hustle",
+      "trend_name": "Side Hustle Culture",
+      "category": "business"
+    },
+    {
+      "id": "g-quiet-quitting",
+      "trend_name": "Quiet Quitting",
+      "category": "business"
+    },
+    {
+      "id": "g-garage-sale",
+      "trend_name": "Garage Sale Flipping",
+      "category": "business"
+    },
+    {
+      "id": "g-black-friday",
+      "trend_name": "Black Friday Deals",
+      "category": "business"
+    },
+    {
+      "id": "g-valleypals",
+      "trend_name": "ValleyPals",
+      "category": "business"
+    },
+    {
+      "id": "g-willow-market",
+      "trend_name": "Willow Market",
+      "category": "business"
+    },
+    {
+      "id": "g-taylor-swift",
+      "trend_name": "Taylor Swift Eras Tour",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-barbie",
+      "trend_name": "Barbie Movie",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-oppenheimer",
+      "trend_name": "Oppenheimer",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-dune",
+      "trend_name": "Dune Part Two",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-stranger-things",
+      "trend_name": "Stranger Things Finale",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-the-bachelor",
+      "trend_name": "The Bachelor Finale",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-love-island",
+      "trend_name": "Love Island USA",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-wordle",
+      "trend_name": "Wordle Streak",
+      "category": "meme"
+    },
+    {
+      "id": "g-squid-game",
+      "trend_name": "Squid Game Season 2",
+      "category": "entertainment"
+    },
+    {
+      "id": "g-fortnite",
+      "trend_name": "Fortnite Chapter 5",
+      "category": "gaming"
+    },
+    {
+      "id": "g-minecraft-movie",
+      "trend_name": "Minecraft Movie",
+      "category": "gaming"
+    },
+    {
+      "id": "g-gta6",
+      "trend_name": "GTA 6 Trailer",
+      "category": "gaming"
+    },
+    {
+      "id": "g-elden-ring",
+      "trend_name": "Elden Ring DLC",
+      "category": "gaming"
+    },
+    {
+      "id": "g-elon-twitter",
+      "trend_name": "Elon Musk / X Rebrand",
+      "category": "tech"
+    },
+    {
+      "id": "g-mrbeast",
+      "trend_name": "MrBeast Feastables",
+      "category": "social"
+    },
+    {
+      "id": "g-gratitude",
+      "trend_name": "Gratitude Journaling",
+      "category": "business"
+    },
+    {
+      "id": "g-hashtag-drama",
+      "trend_name": "#CreatorGate (community drama)",
+      "category": "meme"
+    },
+    {
+      "id": "kai-cenat-streamer-university",
+      "trend_name": "Kai Cenat's Streamer University 2026",
+      "category": "creator",
+      "note": "production FN 2026-07-13 — possessive name-form regression case (expect Tier B post-fix)"
+    }
+  ]
+}

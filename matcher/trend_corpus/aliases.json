@@ -1,0 +1,70 @@
+{
+  "_readme": [
+    "Trend -> corpus anchor aliases & sense guards.  HUMAN-MAINTAINED.",
+    "NEVER auto-generate entries into this file. It is small on purpose: every row is a",
+    "deliberate, reviewable decision about how a trend's vocabulary maps onto the vocabulary",
+    "Founder actually uses on the channel. Add rows by hand as new trends expose gaps.",
+    "",
+    "aliases[]  = {anchor, canonical, note}: the trend labels a thing Founder doesn't say by name,",
+    "  but he DOES talk about the parent/franchise. The matcher searches the corpus for BOTH the",
+    "  surface `anchor` and the `canonical`, and tags any canonical hit alias-derived. `canonical`",
+    "  must itself be multi-word (single tokens are disqualified everywhere).",
+    "",
+    "sense_guards[] = {anchor, require_any, note}: the anchor is a real phrase in the corpus but",
+    "  usually in the WRONG sense. A guarded anchor's passage/title hit only COUNTS if one of the",
+    "  require_any co-terms co-occurs in the same passage (or the video title). This is the rule",
+    "  that flipped Big Brother from 25 false hits to a clean abstain.",
+    "",
+    "anchor / require_any terms are matched token-aware (word boundaries), never as substrings,",
+    "so 'nba' never fires on 'unbanked'. All values are lowercased/tokenized on load."
+  ],
+
+  "aliases": [
+    {
+      "anchor": "black ops",
+      "canonical": "call of duty",
+      "note": "Call of Duty: Black Ops (fixture #4). The channel talks Call of Duty, rarely the sub-title."
+    },
+    {
+      "anchor": "mcgregor",
+      "canonical": "conor mcgregor",
+      "note": "fn-round2 2026-07-21 (#mcgregor, user-verified FN — watch?v=02Lu7eqI2rY). Single-token surname surface; corpus says the full name in 8 videos / 11 passages. Single-token surfaces match against the trend name's token set."
+    },
+    {
+      "anchor": "wwe raw",
+      "canonical": "monday night raw",
+      "note": "fn-round2 2026-07-21 (#WWERaw, user-verified FN — watch?v=u5W5qcASPww&t=32s, an announcer literally says 'I do the interviews on Monday Night Raw'). The corpus never says 'wwe raw'; this is the show's on-air name. 1 video today — below the Tier-B bar alone, but a title hit would carry Tier A and the phrase is exact."
+    },
+    {
+      "anchor": "wwe raw",
+      "canonical": "professional wrestling",
+      "note": "fn-round2 2026-07-21 (#WWERaw). Franchise-parent vocabulary the channel actually uses: 6 passages / 3 videos — clears the Tier-B bar. Alias-derived tagging keeps the receipt honest that this is WWE-adjacent, not show-specific."
+    }
+  ],
+
+  "sense_guards": [
+    {
+      "anchor": "big brother",
+      "require_any": ["houseguest", "houseguests", "eviction", "evicted", "reality tv",
+                      "reality show", "cbs", "julie chen", "bb28", "big brother house"],
+      "note": "fixture #7 (#BB28). The Orwell/older-sibling sense owns the transcripts; require reality-TV context."
+    },
+    {
+      "anchor": "world cup",
+      "require_any": ["soccer", "football", "fifa", "messi", "ronaldo", "qatar",
+                      "world cup final", "knockout", "usmnt", "premier league"],
+      "note": "fixture #0. Fortnite World Cup + generic 'world cup of X' pollute; require soccer context."
+    },
+    {
+      "anchor": "summer league",
+      "require_any": ["nba", "basketball", "rookie", "draft", "las vegas", "knicks",
+                      "lakers", "hoops"],
+      "note": "fixture #5 (NBA Summer League). 'summer league' exists for many sports; require basketball context."
+    },
+    {
+      "anchor": "day trading",
+      "require_any": ["meme stock", "meme stocks", "robinhood", "gamestop", "wallstreetbets"],
+      "note": "Audit 2026-07-14 (g-day-trading REJECTED): 'Attention Economy' is Founder's BOOK — 540 passages/258 videos say 'day trading' in the attention sense. Broad co-terms LEAK via his own finance metaphors ('stocks' qualified 7 videos, 'market' 10, all book-sense), so the guard uses only unambiguous meme-stock lexicon (robinhood/gamestop measured at ZERO leaked videos)."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- DEPRECATED 2026-07-10: the daily snapshot now runs on the always-on Railway
+       container (web/scheduler.py), which ended the multi-day gaps a sleeping Mac
+       left in the velocity series. Decommission steps + the reconciliation cost
+       (docs/DEPLOY-RAILWAY.md step 0b-2, scripts/merge_metrics.py) are in
+       ops/README.md. Kept as the manual-run reference + local fallback; do NOT
+       re-load it alongside the hosted scheduler.
+
+       Daily Sprout metric-snapshot capture (momentum foundation).
+       Runs `python ingest/sprout.py` at 04:00 local time, appending one
+       day-anchored snapshot per post into post_metrics. -->
+  <key>Label</key>
+  <string>com.attribution.sprout-snapshot</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/akash.das/attribution-dashboard/.venv/bin/python</string>
+    <string>/Users/akash.das/attribution-dashboard/ingest/sprout.py</string>
+  </array>
+
+  <!-- CWD = project root so the script finds data/sprout_profiles.csv and loads
+       .env (SPROUT_API_TOKEN) via python-dotenv. -->
+  <key>WorkingDirectory</key>
+  <string>/Users/akash.das/attribution-dashboard</string>
+
+  <!-- 04:00 every day. If the Mac is ASLEEP at 04:00, launchd runs this on the next
+       wake. If it is fully OFF, the run is skipped (not made up) — the per-run log
+       line records the gap, and the velocity math is Δt-aware so a gap only lowers
+       resolution. Pair with `pmset repeat wake` (see ops/README.md) for reliability. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>4</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+
+  <!-- Do NOT run at load/login; only on the 04:00 schedule. Run once manually after
+       loading (see ops/README.md) to bank a second snapshot immediately. -->
+  <key>RunAtLoad</key>
+  <false/>
+
+  <!-- The [snapshot] log line (new vs prev captured_at + gap) lands here. -->
+  <key>StandardOutPath</key>
+  <string>/Users/akash.das/attribution-dashboard/logs/sprout-snapshot.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/akash.das/attribution-dashboard/logs/sprout-snapshot.err.log</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin</string>
+  </dict>
+</dict>
+</plist>

@@ -1,0 +1,90 @@
+name: CI
+
+# WHY THIS EXISTS
+# ---------------
+# This repo had 170 test files and nothing that ran them. Every regression on
+# 2026-10-01 was caught by a human remembering to run the suite, and the ones
+# that shipped were the ones nobody thought to check:
+#   * a fixture hardcoded 2026-09-24 against a 7-day window and went red on a
+#     CALENDAR DATE, not a code change -- it had been failing since midnight
+#   * crosspost run() read p["human"] after plan() stopped returning it; the dry
+#     run returns before that line, so only --apply would have found it
+#   * matcher/backtest.py was never committed and three deploys destroyed it
+#
+# CI cannot see a running system lie (that is the canary's job, and the work
+# ledger's). What it can do is make sure the checks we already wrote actually run.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      # A missing dependency must FAIL here, loudly. If install is allowed to
+      # half-succeed the suite still "passes" by collecting nothing, which is the
+      # same silent-no-op class this repo keeps being bitten by.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+
+      - name: Check the app imports
+        run: python -c "import web.api, web.syncjob, matcher.suggest_links, ingest.clickup"
+
+      # Tests are standalone scripts (no pytest). Run every one, collect failures,
+      # and fail the job if ANY failed -- or if NONE ran, because a suite that
+      # collects nothing is not a green suite, it is an absent one.
+      # tests/run_all.py is the repo's OWN gate — the one CLAUDE.md tells a human
+      # to run. CI calls it rather than reimplementing discovery, because a second
+      # implementation is how the two would start disagreeing about what "the
+      # suite" means. It runs each file in its own process (no pytest; each test
+      # sets its own temp DB) and prints "SUITE SUMMARY: N/M files passed".
+      #
+      # The floor is still enforced here: a suite that collects almost nothing is
+      # not green, it is absent, and that failure would look exactly like success.
+      - name: Run the test suite
+        run: |
+          set -o pipefail
+          python tests/run_all.py 2>&1 | tee /tmp/suite.log
+          total=$(sed -n 's/.*SUITE SUMMARY: [0-9]*\/\([0-9]*\) files passed.*/\1/p' /tmp/suite.log | tail -1)
+          echo "collected: ${total:-0}"
+          if [ "${total:-0}" -lt 100 ]; then
+            echo "Refusing to pass - only ${total:-0} test files were collected; the suite should be 170+."
+            exit 2
+          fi
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # vite build is the only real JSX gate in this repo - node --check cannot
+      # see scope, and a valid-but-unreachable call reads as random breakage in
+      # the browser rather than an error here.
+      - name: Build the dashboard bundle
+        working-directory: web/ui-next
+        run: |
+          npm ci
+          npm run build

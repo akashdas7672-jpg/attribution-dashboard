@@ -1,0 +1,31 @@
+# Secrets — never enter the build context (they ship as env vars, decoded at boot)
+.env
+.env.*
+token.json
+oauth-client.json
+drive-credentials.json
+*-credentials.json
+*.pem
+*.key
+
+# Local data
+*.db
+*.db-wal
+*.db-shm
+backups/
+logs/
+
+# Build/runtime junk
+.git/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+web/ui-next/node_modules/
+web/ui-next/dist/
+web/ui-next/uploads/
+web/ui-next/screenshots/
+web/ui-next/design-reference/
+web/ui/
+tests/
+scripts/out/

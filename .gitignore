@@ -1,0 +1,63 @@
+# secrets / credentials
+.env
+.env.*
+drive-credentials.json
+*-credentials.json
+oauth-client.json
+token.json
+*.pem
+*.key
+
+# local database, WAL sidecars, backups (regenerable; PII + pulled data)
+# attribution.db is already covered by *.db. The dated-backup form is NOT:
+# `*.bak` only matches a trailing .bak, so attribution.db.bak-2026-07-27 slips past.
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.db.bak-*
+backups/
+
+# OS / editor junk
+.DS_Store
+
+# logs (keep the dir, not its contents)
+logs/*
+!logs/.gitkeep
+
+# probe / dry-run data dumps
+scripts/out/
+
+# matcher thumbnail byte-cache (re-hydratable from the Graph API)
+var/
+
+# build artifacts
+web/ui/dist/
+web/ui-next/dist/
+
+# python / node
+.venv/
+__pycache__/
+*.pyc
+# No trailing slash: with one, this matches DIRECTORIES only, and a worktree that
+# symlinks node_modules at a shared install (a normal way to avoid a second 200MB
+# npm install) leaves the symlink untracked-but-addable — `git add -A` would commit an
+# absolute path pointing into someone's home directory.
+node_modules
+
+# X text-tweet weekly CSV drops (operational data, not code) — keep the dir + README, ignore the CSVs
+data/x_text_tweets/*.csv
+graphify-out/
+
+# local-only scratch (never shared): the trend-mirror's landed report JSONs,
+# hand-built schema fixtures, and the v3 spec drop used while building a slice.
+data/trend_reports/
+_fixtures/
+_v3spec/
+
+# BSU pilot: resumable-run checkpoint (intermediate, not a deliverable)
+docs/bsu-cue-pilot-*/.checkpoint.json
+
+# Claude session scratch — never commit
+.claude-xfer/
+*.patch

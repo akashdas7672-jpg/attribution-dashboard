@@ -1,0 +1,34 @@
+#!/bin/sh
+# Refuse a direct push to main. Merging to main IS the deploy here, so a push
+# that skips the PR skips CI too.
+#
+# WHY THIS EXISTS (2026-10-05): two commits reached main directly in one session.
+# One from a `|| git push -u origin HEAD` fallback that fired while the current
+# branch WAS main; one from a `gh pr checks --watch && gh pr merge` chain, where
+# the watch exits 0 on "no checks reported" and the && merged unguarded. Both
+# later passed CI, but the gate was not there when it mattered.
+#
+# Override deliberately, never by habit:  ALLOW_MAIN_PUSH=1 git push ...
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      if [ "$local_sha" = "0000000000000000000000000000000000000000" ]; then
+        continue   # a branch deletion, not a code push
+      fi
+      if [ "${ALLOW_MAIN_PUSH:-}" = "1" ]; then
+        echo "pre-push: ALLOW_MAIN_PUSH=1 — permitting a direct push to $remote_ref" >&2
+        continue
+      fi
+      echo "" >&2
+      echo "pre-push: REFUSING a direct push to $remote_ref." >&2
+      echo "  Merging to main is the deploy, so this would skip the PR and CI." >&2
+      echo "  Open a PR instead:" >&2
+      echo "    git checkout -b <branch> && git push -u origin <branch>" >&2
+      echo "    gh pr create ... && gh pr checks <n> --watch && gh pr merge <n> --squash" >&2
+      echo "  If you genuinely mean it: ALLOW_MAIN_PUSH=1 git push ..." >&2
+      echo "" >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0
